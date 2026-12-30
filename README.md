@@ -8,10 +8,30 @@
 
 ## Research contributions
 
-1. **Classification of quadratic APN functions by second-derivative spectra.** I implemented a SageMath method that grouped 8,180 pairwise CCZ-inequivalent quadratic almost perfect nonlinear (APN) functions over $\mathbb{F}_{2^8}$ into **6,669 distinct spectrum classes**. The [notebooks](code/) contain the implementation and experimental results.
-2. **Derivation of the discrete derivative matrix in odd characteristic.** I extended a matrix representation used in the study of APN functions in characteristic two to $\mathbb{F}_{p^n}$ for odd primes $p$. I derived the entries of the derivative matrix, described its recursive block structure and determined its rank and kernel dimension. The derivation appears in [Section 3.2 of the report](reports/Report-EN.pdf#page=11), pp. 11–17.
+1. **Discrete derivatives of perfect nonlinear (PN) functions in odd characteristic.** To study PN functions over $\mathbb{F}_{p^n}$ for odd primes $p$, I derived a matrix representation of the discrete derivative. I described its recursive block structure and determined its rank and kernel dimension. [Section 3.2 of the report](reports/Report-EN.pdf#page=11) gives the derivation on pages 11–17.
+2. **Classification of quadratic APN functions by second-derivative spectra.** I implemented a SageMath method that grouped 8,180 pairwise CCZ-inequivalent quadratic almost perfect nonlinear (APN) functions over $\mathbb{F}_{2^8}$ into **6,669 distinct spectrum classes**. The [notebooks](code/) contain the implementation and experimental results.
 
-## 1. Classifying quadratic APN functions
+## 1. Deriving the discrete derivative matrix for PN functions in odd characteristic
+
+In [Section 3.2](reports/Report-EN.pdf#page=11), I start from the discrete derivative in a nonzero direction $\alpha$ over $\mathbb{F}_{p^n}$, where $p$ is an odd prime.
+
+```math
+\Delta_\alpha F(x)=F(x+\alpha)-F(x).
+```
+
+For a PN function $F$, this derivative is a permutation of the field for every nonzero direction $\alpha$. To study these derivatives, I extended a matrix approach from characteristic two to odd characteristic.
+
+Writing $F$ in the monomial basis turns differentiation into a linear map on polynomial coefficients. I used Lucas’s theorem to determine which binomial coefficients survive modulo $p$ and to derive the entries of the matrix $M(\alpha)$ representing this map. Equation (4) on page 13 gives the entrywise formula. Theorem 3 on page 15 describes the recursive block structure.
+
+For $\alpha\ne 0$, the resulting rank and kernel dimension are
+
+```math
+\mathrm{rank} M(\alpha)=(p-1)p^{n-1}, \qquad \dim\ker M(\alpha)=p^{n-1}.
+```
+
+These formulas describe the linear operator $F\mapsto\Delta_\alpha F$ on the full space of polynomial functions over the field.
+
+## 2. Classifying quadratic APN functions by second-derivative spectra
 
 For a quadratic function $Q$ over $\mathbb{F}_{2^n}$, the second derivative in two fixed directions is independent of the evaluation point. For each output $u$, I counted the ordered pairs of directions that produce it.
 
@@ -27,24 +47,6 @@ The notebooks group functions by the distribution of these counts. The largest g
 | $\mathbb{F}_{2^8}$ | 8,180 | 6,669 | 5,706 | 19 |
 
 The counts above match the saved notebook outputs and Tables 1 and 2 on page 21. The report also describes a single spectrum for all functions tested in dimension seven. Figure 2 on page 20 records that result. The archive contains no separate notebook for that dimension.
-
-## 2. Deriving the discrete derivative matrix in odd characteristic
-
-In [Section 3.2](reports/Report-EN.pdf#page=11), I start from the discrete derivative in a nonzero direction $\alpha$ over $\mathbb{F}_{p^n}$, where $p$ is an odd prime.
-
-```math
-\Delta_\alpha F(x)=F(x+\alpha)-F(x).
-```
-
-Writing $F$ in the monomial basis turns differentiation into a linear map on polynomial coefficients. I used Lucas’s theorem to determine which binomial coefficients survive modulo $p$ and to derive the entries of the matrix $M(\alpha)$ representing this map. Equation (4) on page 13 gives the entrywise formula. Theorem 3 on page 15 describes the recursive block structure.
-
-For $\alpha\ne 0$, the resulting rank and kernel dimension are
-
-```math
-\mathrm{rank} M(\alpha)=(p-1)p^{n-1}, \qquad \dim\ker M(\alpha)=p^{n-1}.
-```
-
-These formulas apply to the derivative operator on the full space of polynomial functions over the field. The APN classification above concerns quadratic functions in characteristic two.
 
 ## Working with the original files
 
