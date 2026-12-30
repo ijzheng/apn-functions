@@ -15,9 +15,9 @@
 
 For a quadratic function $Q$ over $\mathbb{F}_{2^n}$, the second derivative in two fixed directions is independent of the evaluation point. For each output $u$, I counted the ordered pairs of directions that produce it.
 
-$$
-N_Q^u=\#\{(a,b)\in\mathbb{F}_{2^n}^2 \mid Q(0)+Q(a)+Q(b)+Q(a+b)=u\}.
-$$
+```math
+N_Q^u=\left|\left\{(a,b)\in\mathbb{F}_{2^n}^2 \mid Q(0)+Q(a)+Q(b)+Q(a+b)=u\right\}\right|.
+```
 
 The notebooks group functions by the distribution of these counts. The largest group in dimension eight contains 19 functions, including $x^3$, $x^9$ and $x^{57}$. These functions share a spectrum despite belonging to distinct Carlet–Charpin–Zinoviev (CCZ) equivalence classes. A spectrum alone therefore cannot distinguish all CCZ classes in this collection.
 
@@ -32,19 +32,17 @@ The counts above match the saved notebook outputs and Tables 1 and 2 on page 21.
 
 In [Section 3.2](reports/Report-EN.pdf#page=11), I start from the discrete derivative in a nonzero direction $\alpha$ over $\mathbb{F}_{p^n}$, where $p$ is an odd prime.
 
-$$
+```math
 \Delta_\alpha F(x)=F(x+\alpha)-F(x).
-$$
+```
 
 Writing $F$ in the monomial basis turns differentiation into a linear map on polynomial coefficients. I used Lucas’s theorem to determine which binomial coefficients survive modulo $p$ and to derive the entries of the matrix $M(\alpha)$ representing this map. Equation (4) on page 13 gives the entrywise formula. Theorem 3 on page 15 describes the recursive block structure.
 
 For $\alpha\ne 0$, the resulting rank and kernel dimension are
 
-$$
-\operatorname{rank} M(\alpha)=(p-1)p^{n-1},
-\qquad
-\dim\ker M(\alpha)=p^{n-1}.
-$$
+```math
+\mathrm{rank} M(\alpha)=(p-1)p^{n-1}, \qquad \dim\ker M(\alpha)=p^{n-1}.
+```
 
 These formulas apply to the derivative operator on the full space of polynomial functions over the field. The APN classification above concerns quadratic functions in characteristic two.
 
