@@ -1,4 +1,4 @@
-# Algorithmic Search for Functions with Low Differential Uniformity (2023.09)
+# PN Derivatives in Odd Characteristic and Classification of Quadratic APN Functions by Second-Derivative Spectra (2023.09)
 
 **Yijie Zheng** · M2 Applied Algebra, Université de Versailles Saint-Quentin-en-Yvelines
 
