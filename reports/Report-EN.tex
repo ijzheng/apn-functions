@@ -1,0 +1,739 @@
+% English translation. Compile twice with pdfLaTeX next to Figures.pdf.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=24mm,headheight=23pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,txfonts,graphicx,microtype,booktabs,fancyhdr,xcolor,listings,enumitem}
+\definecolor{ink}{HTML}{182D48}
+\definecolor{sea}{HTML}{006B67}
+\definecolor{grayblue}{HTML}{476078}
+\definecolor{linecol}{HTML}{C8D5DB}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,pdftitle={Algorithmic Search for Functions with Low Differential Uniformity},pdfauthor={Yijie Zheng}]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\linespread{1.10}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{ink}Low Differential Uniformity}
+\fancyhead[R]{\sffamily\small\color{grayblue}\partnameEN}
+\fancyfoot[L]{\sffamily\small\color{grayblue}Yijie Zheng\quad / \quad M2 Applied Algebra\quad / \quad 2023.09}
+\fancyfoot[R]{\sffamily\color{sea}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .6pt\hfill}}
+\newcommand{\partnameEN}{Internship report}
+\newcommand{\pg}[2]{\clearpage\renewcommand{\partnameEN}{#2}\hypertarget{ep#1}{}\typeout{REPORT-PAGE #1 = \thepage}}
+\newcommand{\head}[2]{\par\medskip{\sffamily\bfseries\color{ink}\fontsize{18}{21}\selectfont\textcolor{sea}{#1}\enspace #2\par}\smallskip}
+\newcommand{\sub}[2]{\par\smallskip{\sffamily\bfseries\large\color{ink}\textcolor{sea}{#1}\enspace #2\par}}
+\newcommand{\tagl}[1]{\par\textbf{\color{ink}#1}\enspace}
+\newcommand{\proofl}{\par\emph{Proof.}\enspace}
+\newcommand{\sqr}{\hfill$\square$}
+\newcommand{\F}{\mathbb F}
+\newcommand{\B}{\mathbb F_{2^n}}
+\newcommand{\K}{\mathbb F_{p^n}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\capl}[2]{\par{\small\sffamily\color{grayblue}\textbf{\color{sea}#1}\quad #2\par}}
+\newcommand{\slice}[2]{\par{\centering\includegraphics[page=#1,width=#2\linewidth]{Figures.pdf}\par}}
+\newcommand{\tocline}[3]{\par\noindent\hyperlink{ep#3}{\makebox[3.5em][l]{\sffamily\bfseries #1}\textcolor{ink}{#2}\dotfill\textbf{#3}}}
+\newcommand{\bibline}[2]{\par\hangindent=2.5em\makebox[2.5em][l]{\textcolor{sea}{\textbf{[#1]}}}#2}
+\setlist{leftmargin=1.8em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\renewcommand{\arraystretch}{1.13}
+\thispagestyle{empty}
+\hypertarget{ep1}{}
+\slice{1}{1}
+\vspace{37pt}
+{\sffamily\bfseries\color{sea}M2 APPLIED ALGEBRA \quad / \quad INTERNSHIP REPORT\hfill 2023.09\par}
+\vspace{9pt}{\color{sea}\hrule height 1.25pt}
+\vspace{21pt}
+{\sffamily\bfseries\color{ink}\fontsize{29}{35}\selectfont Algorithmic Search for Functions\\with Low Differential Uniformity\par}
+\vspace{20pt}
+{\sffamily\Large\color{ink}Yijie Zheng\par}
+\vfill
+{\sffamily\bfseries\small\color{sea}SUPERVISOR\par}
+{\large Valentin Suder\\ Universit\'e de Rouen Normandie\par}
+\vspace{13pt}
+{\sffamily\bfseries\small\color{sea}DEGREE PROGRAMME\par}
+{\large M2 Alg\`ebre Appliqu\'ee\\ Universit\'e de Versailles Saint-Quentin-en-Yvelines\par}
+\vspace{24pt}{\color{linecol}\hrule}
+{\sffamily\small\color{grayblue}English translation of the French report\hfill 9 September 2023\par}
+\pg{2}{Contents}
+\head{}{Contents}
+\begingroup\setlength{\parskip}{5pt}
+\tocline{1}{Introduction to cryptography}{3}
+\tocline{2}{Definitions and background}{4}
+\tocline{2.1}{Boolean functions}{4}
+\tocline{2.2}{Cryptographic properties of vectorial functions}{6}
+\tocline{3}{Higher-order derivatives and the construction of antiderivatives}{8}
+\tocline{3.1}{Lai's paper. Definitions and a proposition}{8}
+\tocline{3.2}{Suder's paper. Antidifferentiation in characteristic two}{11}
+\tocline{3.2.1}{Extending techniques for APN functions to odd characteristic}{11}
+\tocline{3.2.2}{Matrix rank and block structure}{14}
+\tocline{4}{The second-derivative spectrum}{18}
+\tocline{4.1}{Preliminaries}{18}
+\tocline{4.2}{The spectrum revisited}{18}
+\tocline{4.3}{Implementation and algorithmic improvements}{19}
+\tocline{4.3.1}{The naive algorithm. Exhaustive search}{19}
+\tocline{4.3.2}{Improving the algorithm}{20}
+\tocline{4.4}{Results}{20}
+\tocline{4.5}{Interpreting the results}{22}
+\tocline{5}{Conclusion}{23}
+\tocline{}{References}{24}
+\tocline{A}{Computing the spectrum}{26}
+\tocline{A.1}{Naive algorithm}{26}
+\tocline{A.2}{Improved algorithm}{26}
+\endgroup
+\vfill
+{\color{linecol}\hrule}
+\capl{About this translation}{Page numbers correspond to the original report. The mathematical statements and experimental results are those of the 2023 manuscript. Editorial notes appear separately on page 25.}
+\pg{3}{Introduction}
+\head{}{Abstract}
+\tagl{Background.}The Big APN Problem has been a central question in the study of Boolean functions since Nyberg introduced differential uniformity in the 1990s. One way to study almost perfect nonlinear (APN) functions is to examine higher-order derivatives. Since most known APN functions are quadratic, their second derivatives are of particular interest. Cryptographic applications also motivate extending properties from characteristic two to odd characteristic.
+
+\tagl{Scope of the report.}We study higher-order derivatives and extend a result from the literature to odd characteristic. We also give a proof of the structure of the matrix representing the derivative of a function in the basis $(1,x,x^2,\ldots,x^{p^n-1})$. We then examine second derivatives of quadratic APN functions. We wrote a SageMath routine to evaluate and classify the known CCZ-inequivalent APN functions considered over $\F_{2^6}$, $\F_{2^7}$ and $\F_{2^8}$ according to their second derivatives.
+
+\head{1}{Introduction to cryptography}
+\tagl{Data encryption.}Cryptography transforms messages so that people can communicate over a channel that lacks physical security. We distinguish symmetric and asymmetric cryptography. Asymmetric cryptography allows two parties to establish a secret over an insecure channel without sharing a secret beforehand. In symmetric cryptography, two parties who share a secret (the key) communicate while keeping both the key and the original message (the plaintext) hidden from an adversary.
+
+\tagl{S-boxes.}Substitution boxes are lookup tables for nonlinear mappings from a small number of input bits to a small number of output bits. The S-box is often the only nonlinear component of a cryptosystem, so its choice affects the security of the system.
+
+\tagl{Differential cryptanalysis.}This method studies how a specified difference between two plaintexts affects the difference between the corresponding ciphertexts. The resulting differences allow probabilities to be assigned to possible keys and the most likely key to be identified. The method generally considers many plaintext pairs with the same prescribed difference and uses the corresponding ciphertext pairs.
+\pg{4}{Definitions and background}
+\tagl{The Big APN Problem.}It is difficult to find bijections with good differential properties. When $n$ is odd, very few examples of non-monomial APN permutations are known. The Big APN Problem concerns even $n$. Do APN permutations exist over $\B$ for even $n$? Nyberg [2] showed that there are no quadratic APN permutations in even dimension. In 2009, Dillon et al.\ [3] found the only known non-quadratic APN permutation for $n=6$ discussed in the report. This led to the following question.
+
+\tagl{The Still Big APN Problem.}Do APN permutations of $\B$ exist for every $n>6$?
+
+\head{2}{Definitions and background}
+This section draws on the \emph{Handbook of Finite Fields} [1], Canteaut's lecture notes [3] and Suder's thesis [4]. We begin with the definition of a finite field.
+
+\tagl{Definition 1 (Finite field) [1].}A finite field is a finite ring without zero divisors.
+
+\tagl{Definition 2 (Characteristic of a ring) [1].}Let $R$ be a ring. If there is a positive integer $n$ such that $nr=0$ for all $r\in R$, the characteristic of $R$ is the smallest such $n$. Otherwise, $R$ has characteristic zero.
+
+\sub{2.1}{Boolean functions}
+\tagl{Notation.}We write $\F_q$ for the finite field with $q$ elements.
+
+\tagl{Definition 3 (Boolean function) [3].}A Boolean function of $n$ variables is a map
+\[
+\begin{aligned}
+ f:\F_2^n&\longrightarrow\F_2\\
+ (x_0,\ldots,x_{n-1})&\longmapsto f(x_0,\ldots,x_{n-1}).
+\end{aligned}
+\]
+We denote the set of all Boolean functions of $n$ variables by $\mathcal B_n$. Its cardinality is $|\mathcal B_n|=2^{2^n}$. A Boolean function has several representations. We focus on the truth table and the algebraic normal form (ANF).
+
+\tagl{Definition 4 (Value vector of a Boolean function) [4].}The value vector of a Boolean function $f$ of $n$ variables lists the $2^n$ values $f(x)$ for $x\in\F_2^n$. It is also called the truth table.
+\pg{5}{Boolean functions}
+\tagl{Definition 5.}The support of a Boolean function $f$ of $n$ variables, denoted by $\operatorname{supp}(f)$, is the set of $x\in\F_2^n$ such that $f(x)=1$. Its cardinality is the weight of $f$, denoted by $\wt(f)$.
+
+Let $f$ be a Boolean function of $x_1,\ldots,x_n\in\F_2$. We represent $f$ by a polynomial in $n$ variables with binary coefficients. Since $x_i^2=x_i$ for every $i$, we have
+\[
+ f\in\F_2[x_1,\ldots,x_n]/(x_1^2+x_1,\ldots,x_n^2+x_n).
+\]
+Each variable occurs with exponent zero or one. We can therefore write $f$ as a linear combination of monomials.
+
+\tagl{Notation.}For every $u\in\F_2^n$, we write $x^u$ for the monomial in this quotient ring given by
+\[
+ x^u=\prod_{i=1}^n x_i^{u_i},\qquad u_i\in\F_2.
+\]
+We use this notation to express the algebraic normal form of a Boolean function.
+
+\tagl{Proposition 1.}Every Boolean function of $n$ variables has a unique multivariate polynomial representation
+\[
+ f(x)=\sum_{u\in\F_2^n}a_u x^u,\qquad a_u\in\F_2.
+\]
+This representation is the ANF of $f$. To obtain a general expression for its coefficients, we first define the covering relation.
+
+\tagl{Definition 6 (Covering relation).}Let $a,b\in\mathbb N$ have binary expansions $a=\sum_{i\geq0}a_i2^i$ and $b=\sum_{j\geq0}b_j2^j$. The strict and non-strict covering relations are given by
+\[
+\begin{aligned}
+ a\succ b &\iff \{j\mid b_j\ne0\}\subsetneq\{i\mid a_i\ne0\},\\
+ a\succeq b &\iff \{j\mid b_j\ne0\}\subseteq\{i\mid a_i\ne0\}.
+\end{aligned}
+\]
+\tagl{Theorem 1 [3].}Let $f$ have ANF $\sum_{u\in\F_2^n}a_ux^u$. Then
+\[
+ \forall u\in\F_2^n,\quad a_u=\bigoplus_{x\preceq u}f(x),\qquad
+ \forall v\in\F_2^n,\quad f(v)=\bigoplus_{u\preceq v}a_u.
+\]
+This is the M\"obius transform.
+
+\tagl{Definition 7 (Algebraic degree) [4].}The algebraic degree of $f$ is the multivariate degree of its ANF, namely $\deg(f)=\max_{u\in\F_2^n:a_u\ne0}\wt(u)$.
+
+\tagl{Remark.}Functions of algebraic degree at most one and at most two are called affine and quadratic, respectively.
+\pg{6}{Vectorial functions}
+\sub{2.2}{Cryptographic properties of vectorial functions}
+We study vectorial functions from $\K$ to $\K$, where $p=2$ or $p$ is an odd prime. We begin with the definitions needed to formulate the problem.
+
+\tagl{Definition 8 (Derivative in direction $\alpha$) [2].}Let $F:\F_p^n\to\F_p^n$ and $a\in\K$. The differential, or discrete derivative, of $F$ in direction $a$ is denoted by $\Delta_a F(x)$ and is defined by
+\[
+\begin{aligned}
+ \Delta_a F:\K&\longrightarrow\K\\
+ x&\longmapsto F(x)-F(x+\alpha).
+\end{aligned}
+\]
+\tagl{Remark.}In characteristic two, the operation is exclusive OR (XOR).
+
+\tagl{Definition 9 (Differential uniformity) [2].}For $F:\F_p^n\to\F_p^n$ and any $a,b\in\F_p^n$, define
+\[
+ \delta(a,b)=\#\{x\in\F_p^n\mid F(x)-F(x+a)=b\}.
+\]
+The multiset $\{\delta(a,b)\mid a\in\F_p^n\setminus\{0\},\,b\in\F_p^n\}$ is the differential spectrum of $F$. Its largest value
+\[
+ \delta_F=\max_{a\ne0,\,b}\delta(a,b)
+\]
+is the differential uniformity of $F$. The values $(\delta(a,b))_{a,b\in\F_p^n,\,a\ne0}$ are often displayed in a difference distribution table (DDT).
+
+\tagl{Definition 10 (PN and APN functions) [4].}Let $p$ be prime. A function $F:\K\to\K$ with $\delta(F)=1$ is called perfect nonlinear (PN). When $p=2$, a function $F:\B\to\B$ with $\delta(F)=2$ is called almost perfect nonlinear (APN).
+
+In symmetric cryptography, APN functions offer the greatest resistance to differential cryptanalysis in terms of this criterion.
+
+\tagl{Definition 11 (Permutation polynomial) [4].}A polynomial $p\in\K[x]$ is called a permutation polynomial of $\B$ if the function it represents is bijective.
+
+\tagl{Proposition 2.}For a permutation $f:\K\to\K$,
+\[
+ \delta(f)=\delta(f^{-1}).
+\]
+\pg{7}{Vectorial functions}
+\proofl We begin with the definition of $\Delta_\alpha f$. If $f(x+\alpha)-f(x)=\beta$, then $f(x+\alpha)=f(x)+\beta$, hence $x+\alpha=f^{-1}(f(x)+\beta)$. Since $f$ is bijective, for every $x\in\K$ there exists $y\in\K$ such that $x=f^{-1}(y)$. The report writes $f^{-1}(y)+\alpha=f^{-1}(y-\beta)$.
+
+Thus, if $\alpha\ne0$ and $\beta$ satisfy $f(x+\alpha)-f(x)=\beta$ for some $x$, there is a $y$ such that $f^{-1}(y-\beta)-f^{-1}(y)=\alpha$. By definition,
+\[
+\begin{aligned}
+ \delta_\alpha(f)&=\max_{\alpha,\beta}\#\{x\mid\Delta_\alpha f(x)=\beta\}\\
+ &=\max_{\alpha,\beta}\#\{f^{-1}(y)\mid f^{-1}(y-\beta)-f^{-1}(y)=\alpha\}\\
+ &=\max_{\alpha,\beta}\#\{y\mid\Delta_\beta f^{-1}(x)=\alpha\}\\
+ &=\delta_\alpha(f^{-1}).
+\end{aligned}
+\]
+\tagl{Remark.}Most known APN functions that are neither monomials nor binomials are quadratic.
+
+There are $2^{2^n}$ Boolean functions of $n$ variables, so finding functions with good cryptographic properties is difficult. To avoid examining every function, we can use equivalence relations that preserve the properties of interest. A particularly important relation is affine equivalence.
+
+\tagl{Definition 12 (EA-equivalence) [3].}Two functions $F,G:\B\to\B$ are extended-affine equivalent if there exist two bijective $\F_2$-affine maps $L_0,L_1$ on $\B$ and an arbitrary $\F_2$-affine map $A$ on $\B$ such that
+\[
+ G=L_0\circ F\circ L_1+A.
+\]
+If $A$ is the zero function, then $F$ and $G$ are affine equivalent.
+
+Another equivalence relation preserving differential uniformity and nonlinearity is CCZ-equivalence, named after Claude Carlet, Pascale Charpin and Victor Zinoviev.
+
+\tagl{Definition 13 (CCZ-equivalence) [5].}Two functions $F,G:\B\to\B$ are CCZ-equivalent if their graphs $\{(x,F(x))\in\F_2^{2n}\}$ and $\{(x,G(x))\in\F_2^{2n}\}$ are affine equivalent. That is, there exists an affine permutation $L=(L_0,L_1)$ of $\B\times\B$ such that, for every $(x,y)\in\F_2^{2n}$,
+\[
+ y=F(x)\iff L_0(x,y)=G(L_1(x,y)).
+\]
+Budaghyan, Carlet and Pott [6] showed that CCZ-equivalence is more general than EA-equivalence. EA-equivalent functions are necessarily CCZ-equivalent, but the converse fails in general.
+
+Yoshiara [7] proved that two quadratic APN functions are CCZ-equivalent if and only if they are EA-equivalent.
+\pg{8}{Higher-order derivatives}
+\head{3}{Higher-order derivatives and the construction of antiderivatives}
+Higher-order derivatives generalise the basic notion used in differential cryptanalysis. We first review Lai's paper [8] to introduce their properties. We then consider how to extend the construction of antiderivatives in [10] from characteristic two to odd characteristic, a question motivated by cryptographic applications.
+
+\sub{3.1}{Lai's paper. Definitions and a proposition}
+We begin by defining the higher-order derivative.
+\tagl{Definition 14.}Let $f:\K\to\K$. The $i$th derivative of $f$ in the $i$ directions $(a_1,\ldots,a_i)$, denoted by $\Delta_{\alpha_1,\ldots,\alpha_i}f(x)$, is the derivative of $\Delta_{\alpha_1,\ldots,\alpha_{i-1}}f(x)$ in direction $a_i$. Thus
+\[
+ \Delta_{\alpha_1,\ldots,\alpha_i}f(x)=\Delta_{a_i}\bigl(\Delta_{\alpha_1,\ldots,\alpha_{i-1}}f(x)\bigr).
+\]
+To see how higher-order derivatives are constructed, we give a proof of the following proposition and its corollary.
+
+\tagl{Proposition 3 [9, Proposition 1].}Over $\F_p$, where $p>2$ is prime,
+\begin{equation*}
+\Delta_{\alpha_1,\ldots,\alpha_m}f(x)=\sum_{j=0}^m(-1)^{m-j}
+\sum_{\{i_1,\ldots,i_j\}\subseteq\{1,\ldots,m\}}
+ f(x+\alpha_{i_1}+\cdots+\alpha_{i_j}).\tag{1}
+\end{equation*}
+\proofl We proceed by induction. For $m=2$,
+\[
+\begin{aligned}
+\Delta_{\alpha_1,\alpha_2}f(x)
+ &=\Delta_{\alpha_2}(\Delta_{\alpha_1}f(x))\\
+ &=\Delta_{\alpha_2}(f(x+\alpha_1)-f(x))\\
+ &=f(x+\alpha_1+\alpha_2)-f(x+\alpha_2)-(f(x+\alpha_1)-f(x))\\
+ &=f(x+\alpha_1+\alpha_2)-f(x+\alpha_1)-f(x+\alpha_2)+f(x).
+\end{aligned}
+\]
+This establishes the result for $m=2$. Assume that $H_{m-1}$ holds, where
+\[
+H_{m-1}:\quad\Delta_{\alpha_1,\ldots,\alpha_{m-1}}f(x)=\sum_{j=0}^{m-1}(-1)^{m-1-j}
+\sum_{\substack{\{i_1,\ldots,i_j\}\\\subseteq\{1,\ldots,m-1\}}}
+ f(x+\alpha_{i_1}+\cdots+\alpha_{i_j}).
+\]
+\pg{9}{Higher-order derivatives}
+\tagl{Induction step.}To prove $H_m$, we take the derivative in direction $\alpha_m$.
+\slice{2}{1}
+Expanding the two terms separately gives the following expressions.
+\slice{3}{1}
+In the sum
+\[
+ \sum_{j=1}^{m-1}(-1)^{m-1-j}
+ \sum_{\substack{\{i_1,\ldots,i_j\}\\\subseteq\{1,\ldots,m-1\}}}
+ f(x+\alpha_{i_1}+\cdots+\alpha_{i_j}+\alpha_m)
+\]
+we change variables by setting $j=k-1$. The original text associates $j=1$ with $k=0$ and writes $m-1-j=m-k$. The inner sum becomes
+\slice{4}{1}
+\pg{10}{Higher-order derivatives}
+We therefore obtain
+\slice{5}{1}
+The index sets that include $m$ and those that omit $m$ together exhaust the subsets of $\{1,\ldots,m\}$. In the notation of the proof, we obtain
+\slice{6}{1}
+This gives the required result.\sqr
+
+\tagl{Corollary.}Let $p>2$ be prime and $\alpha\in\F_p$. Then
+\[
+ \Delta_{\underbrace{\alpha,\ldots,\alpha}_{p\text{ times}}}f(x)=0.
+\]
+\proofl In Proposition 3, set $m=p$ and $\alpha_i=\alpha$ for every $i\in\{1,\ldots,m\}$. We obtain
+\[
+ \Delta_{\underbrace{\alpha,\ldots,\alpha}_{p\text{ times}}}f(x)
+ =\sum_{j=0}^{p}(-1)^{p-j}\binom pj f(x+j\alpha).
+\]
+The proof invokes the divisibility of the binomial terms by the prime $p$ and concludes that the sum vanishes in characteristic $p$.\sqr
+\pg{11}{Antidifferentiation}
+\sub{3.2}{Suder's paper. Antidifferentiation in characteristic two}
+Suder [10] describes a method for constructing antiderivatives in characteristic two. We wish to extend it to odd characteristic. The main idea is to represent the derivative of a function $f$ by a matrix.
+
+\sub{3.2.1}{Extending techniques for APN functions to odd characteristic}
+We first define the covering relation in characteristic $p$. We have encountered this notion for Boolean functions. The same idea applies when $p$ is an odd prime.
+
+\tagl{Definition 15 (Covering in characteristic $p$).}Let $a,b\in\F_p$. We say that $a$ covers $b$, written $a\succeq b$, if $a_k\geq b_k$ for every $k\in[0,n-1]$. For strict covering, written $a\succ b$, the report uses $a_k>b_k$. Here $a_k$ and $b_k$ are the digits of $a$ and $b$ in base $p$.
+
+Suder's approach is to express a function on $\B$ as a linear combination of monomials,
+\[
+ f(x)=\sum_{i=0}^{2^n-1}f_ix^i,
+\]
+and to write its derivative in direction $\alpha$ using the covering relation for Boolean functions,
+\[
+ \Delta_\alpha f(x)=f(x)-f(x+\alpha)=
+ \sum_{j=0}^{2^n-1}x^j\sum_{i\,:\,i\succ j}f_i\alpha^{i-j}.
+\]
+This expression admits a matrix representation in the monomial basis $(1,x,x^2,\ldots,x^{p^n-1})$. The matrix $M(\alpha)$ representing the derivative in direction $\alpha$ is upper triangular.
+
+We can construct $M(\alpha)$ recursively in blocks. Its structure determines its rank, the dimension of its kernel and the structure of $\ker M(\alpha)$. Theorem 3 of Suder's paper and its corollary yield an algorithm for constructing antiderivatives over $\B$ in this matrix framework.
+
+We now turn to the extension of this result to odd characteristic. For a function $F:\F_p^n\to\F_p$, the unique univariate polynomial representation is written
+\[
+ F(x)=\sum_{i=0}^{p^n-1}f_ix^i.
+\]
+Similarly, for $\alpha\in\F_p^n$, the differential is
+\[
+\begin{aligned}
+ \Delta_\alpha F(x)&=F(x+\alpha)-F(x)\\
+ &=\sum_{i=0}^{p^n-1} f_i(x+\alpha)^i-\sum_{i=0}^{p^n-1}f_ix^i.
+\end{aligned}
+\]
+\pg{12}{Lucas's theorem}
+When we expand $(x+\alpha)^i$ in odd characteristic, the binomial coefficients no longer reduce to the same possibilities as in characteristic two. To understand the effect of the characteristic, we use Lucas's theorem.
+
+\tagl{Theorem 2 (Lucas's theorem).}For non-negative integers $a,b$ and a prime $p$,
+\[
+ \binom ab\equiv\prod_{i=0}^{n-1}\binom{a_i}{b_i}\pmod p,
+\]
+where $a_i,b_i$ are the digits in the base-$p$ expansions
+\[
+ a=\sum_{i=0}^{n-1}a_i p^i,\qquad b=\sum_{i=0}^{n-1}b_i p^i,\qquad a_i,b_i\in[1,p-1]\quad\forall i.
+\]
+\tagl{Remark.}If $a<b$, then $\binom ab=0$.
+
+\tagl{Corollary.}If $\binom ab\equiv\prod_{i=0}^{n-1}\binom{a_i}{b_i}\not\equiv0\pmod p$, then $a_k\geq b_k$ for every $k\in[0,n-1]$. Conversely, if the product is zero modulo $p$, there exists $k\in[0,n-1]$ with $a_k<b_k$.
+
+We apply this corollary to the difference of the two sums on page 11. The terms $\binom ij\alpha^{i-j}x^j$ in the binomial expansion vanish modulo $p$ when $j\succ i$. We obtain
+\slice{7}{.61}
+Following Suder, we write
+\[
+ \Delta_\alpha F(x)=\sum_{j=0}^{p^n-1}\delta_j(\alpha)x^j,\qquad
+ \delta_j(\alpha)=\sum_{i\,:\,i\succ j} f_i\binom ij a^{i-j}.
+\]
+We regard $\Delta_\alpha F(x)$ as the product of the coefficient vector $(\delta_0(\alpha),\ldots,\delta_{p^n-1}(\alpha))$ and the monomial basis $(1,x,x^2,\ldots,x^{p^n-1})$. Thus
+\[
+ \overrightarrow{\Delta_\alpha F}=
+ \begin{pmatrix}\delta_0(\alpha)\\\delta_1(\alpha)\\\vdots\\\delta_{p^n-1}(\alpha)\end{pmatrix}
+ =M(\alpha)\cdot\vec F=M(\alpha)\cdot
+ \begin{pmatrix}f_0\\f_1\\\vdots\\f_{p^n-1}\end{pmatrix}.
+\]
+\pg{13}{The derivative matrix}
+The matrix $M(\alpha)$ is therefore defined by
+\begin{equation*}
+ M(\alpha)=(a_{i,j})_{0\leq i,j\leq p^n-1},\qquad
+ a_{i,j}=\begin{cases}
+ \binom ji\alpha^{j-i}&\text{if }j\succ i,\\
+ 0&\text{otherwise}.
+ \end{cases}\tag{4}
+\end{equation*}
+We can now define the derivative on $\K^{p^n}$ as the map that gives the coefficients of the derivative of $F$ in direction $\alpha\in\K$,
+\[
+ \begin{aligned}
+ \overrightarrow{\Delta_\alpha}:\K^{p^n}&\longrightarrow\K^{p^n}\\
+ \vec F&\longmapsto M(\alpha)\cdot\vec F.
+ \end{aligned}
+\]
+Several properties of derivatives and higher-order derivatives have matrix formulations.
+
+\tagl{Proposition 4.}Let $\alpha_1,\ldots,\alpha_m\in\K^*$ and let $F:\K^*\to\K^*$ be any function.
+\begin{enumerate}
+\item $\overrightarrow{\Delta_{\alpha_1,\ldots,\alpha_m}F}=M(\alpha_1)\cdots M(\alpha_m)\cdot\vec F$.
+\item The matrices $M(\alpha_i)$ commute. In other words, $\Delta_{a_i,a_j}F(x)=\Delta_{a_j,a_i}F(x)$ for all $1\leq i,j\leq m$.
+\item If $\alpha_m$ is linearly independent of $\alpha_1,\ldots,\alpha_{m-1}$, then $\prod_{1\le i\le m}M(\alpha_i)=0$. In particular, $\Delta_{\underbrace{\alpha_i,\ldots,\alpha_i}_{p\text{ times}}}f(x)=0$.
+\end{enumerate}
+\tagl{Example 1 (Naive construction).}Take $n=3$, $p=3$ and $\alpha\in\F_{3^3}^*$.
+\slice{8}{1}
+\pg{14}{Matrix rank and block structure}
+\tagl{Example 2.}More generally, take the field $\F_p$, where $p>2$ is prime. Let $\alpha\in\F_p$.
+\slice{9}{.60}
+The general expression for the entries of $M(\alpha)$ gives Pascal's identity,
+\[
+ \binom ji=\binom{j-1}{i-1}+\binom{j-1}i.
+\]
+This gives a recurrence for the entries. If $\beta_{i,j}$ denotes the entry in row $i$ and column $j$, its coefficient is the sum of the coefficients of $\beta_{i-1,j-1}$ and $\beta_{i,j-1}$. The exponent of $\alpha$ is $j-i$.
+
+\sub{3.2.2}{Matrix rank and block structure}
+As in characteristic two, we seek the rank of the matrix and the dimensions of its image and kernel. This will allow us to relate these two vector spaces.
+
+The example suggests a conjecture. By the definition of $M(\alpha)$, the superdiagonal entries satisfy $a_{i,i+1}=i\cdot a$. In characteristic $p$, all multiples of $p$ vanish. Thus a superdiagonal entry $a_{i,i+1}$ vanishes when $i$ is a multiple of $p$. There are
+\[
+ p^n-p^{n-1}=\varphi(p^n)
+\]
+nonzero entries of this form. Euler's totient $\varphi(p^n)$ counts the integers between $1$ and $p^n$ that are relatively prime to $p^n$, namely those that are not multiples of $p$.
+
+Since the nonzero superdiagonal entries are the first nonzero entries in their respective rows, we obtain the following initial bound for the rank. The rank--nullity theorem then gives a bound on the dimension of the kernel.
+\[
+ \operatorname{rank}(M_\alpha)\geq(p-1)p^{n-1},\qquad
+ \dim(\ker M_\alpha)\leq p^{n-1}.
+\]
+We also observe a block structure. The diagonal blocks are upper triangular, while the other blocks need not be. We seek a recursive description. We can view the $p^n\times p^n$ matrix as a $p^{n-1}\times p^{n-1}$ array of $p\times p$ blocks, or as a $p^{n-2}\times p^{n-2}$ array of $p^2\times p^2$ blocks, and so on.
+\pg{15}{Recursive construction}
+Changing our viewpoint in this way, we recover the pattern of $M(\alpha)$ at the $p^{n-1}\times p^{n-1}$ scale. At the $p^{n-2}\times p^{n-2}$ scale, each entry is itself a $p^2\times p^2$ block. This leads to the following result.
+
+\tagl{Theorem 3.}Let $\alpha\in\K$. We can construct $M(\alpha)$ recursively as follows.
+\slice{10}{1}
+The second relation holds for $i\geq2$, where $\id_j$ is the identity matrix of size $p^j$. We set $M(\alpha):=M_n(\alpha)$.
+
+More generally, for $i\geq1$, write $M_i(\alpha)=(M_{i-1}^{(j,k)}(\alpha))_{j,k\in[1,p]}$. The blocks are
+\begin{equation*}
+ M_{i-1}^{(j,k)}(\alpha)=
+ \begin{cases}
+ \binom kj\alpha^{(k-j)p}(\id_{i-1}+M_{i-1}(\alpha))&\text{if }k\succ j,\\
+ M_{i-1}(\alpha)&\text{if }k=j,\\
+ 0&\text{otherwise}.
+ \end{cases}\tag{5}
+\end{equation*}
+We show that this expression agrees with the general definition in (4).
+
+\proofl We proceed by induction. The matrix $M_1$ already satisfies the general definition. For $n=2$, the matrix $M_2$ has size $p^2\times p^2$. We must show that all the blocks $M_1^{(j,k)}$ defined by (5) satisfy (4).
+
+For $k\succ j$, we have $M_1^{(j,k)}=\binom kj\alpha^{(k-j)p}(\id_2+M_1(\alpha))$. Substituting the definition of $M_1(\alpha)$ gives
+\slice{11}{.60}
+\pg{16}{Recursive construction}
+Write $M_1^{(j,k)}=(a_{(j',k')})_{j'\in[pj,(p+1)j],\,k'\in[pk,(p+1)k]}$, where the entries are
+\[
+ a_{(j',k')}=\begin{cases}
+ \binom kj\alpha^{(k-j)p}\times\binom{k'}{j'}\alpha^{k'-j'}&\text{if }k'\succ j',\\
+ M_0\;(=0)&\text{if }k'=j',\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+For $k'\succ j'$, we simplify the expression for $a_{(j',k')}$ to obtain
+\[
+ \binom kj\alpha^{(k-j)p}\times\binom{k'}{j'}\alpha^{k'-j'}
+ =\binom kj\binom{k'}{j'}\alpha^{(k-j)p+k'-j'}.
+\]
+By Lucas's theorem,
+\[
+ \binom kj\binom{k'}{j'}\equiv\binom{pk+k'}{pj+j'}\pmod p.
+\]
+Thus, for $k'\succ j'$, we have $a_{(j',k')}=\binom{pk+k'}{pj+j'}\alpha^{(pk+k')-(pj+j')}$. This agrees with (4). Consequently,
+\[
+ M_1^{(j,k)}=\binom kj\alpha^{(k-j)p}(\id_{p\times p}+M_1(\alpha))\qquad(k\succ j).
+\]
+If $j=k$, the $p\times p$ block $M_1^{(j,k)}$ lies on the diagonal of $M_2(\alpha)$. By hypothesis, $M_1^{(j,k)}=M_1(\alpha)$. The definition gives
+\slice{12}{.59}
+This establishes (4) for $n=2$.
+
+Now suppose that (5) agrees with (4) in the case $n-2$. We want to show that it also holds for $n-1$. Assume $M_n(\alpha)=(M_{n-1}^{(j,k)})_{j,k\in[1,p]}$, where
+\[
+ M_{n-1}^{(j,k)}(\alpha)=
+ \begin{cases}
+ \binom kj\alpha^{(k-j)p}(\id_{n-1}+M_{n-1}(\alpha))&\text{if }k\succ j,\\
+ M_{n-1}(\alpha)&\text{if }k=j,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+\pg{17}{Recursive construction}
+For $k\succ j$, we expand $\binom kj\alpha^{(k-j)p}(\id_{n-1}+M_{n-1}(\alpha))$.
+\slice{13}{.94}
+Write $M_{n-1}^{(j,k)}=(m_{n-2}^{(j',k')})_{j'\in[jp,(j+1)p],\,k'\in[kp,(k+1)p]}$, where
+\begin{equation*}
+ m_{n-2}^{(j',k')}(\alpha)=
+ \begin{cases}
+ \binom kj\alpha^{(k-j)p}\binom{k'}{j'}\alpha^{(k'-j')p}(\id_{n-2}+M_{n-2}(\alpha))&k'\succ j',\\
+ \binom kj\alpha^{(k-j)p}(M_{n-2}(\alpha)+\id_{n-2})&k'=j',\\
+ 0&\text{otherwise}.
+ \end{cases}\tag{6}
+\end{equation*}
+For $k'\succ j'$, we verify that (6) satisfies (4).
+\[
+\begin{aligned}
+ m_{n-2}^{(j',k')}(\alpha)
+ &=\binom kj\alpha^{(k-j)p}\binom{k'}{j'}\alpha^{(k'-j')p}(\id_{n-2}+M_{n-2}(\alpha))\\
+ &=\binom kj\binom{k'}{j'}\alpha^{(k'+k)p-(j'+j)p}(\id_{n-2}+M_{n-2}(\alpha)).
+\end{aligned}
+\]
+Since $j'\in[jp,(j+1)p]$ and $k'\in[kp,(k+1)p]$, the report applies Lucas's theorem in the form
+\[
+ \binom kj\binom{k'}{j'}\equiv\binom{k+k'}{j+j'}\pmod p.
+\]
+Thus $m_{n-2}^{(j',k')}(\alpha)$ satisfies (4). For $k'=j'$ and $k\succ j$, we have
+\[
+\begin{aligned}
+ m_{n-2}^{(j',k')}(\alpha)&=\binom kj\alpha^{(k-j)p}(M_{n-2}(\alpha)+\id_{n-2})\\
+ &=\binom{kp+k'}{jp+j'}\alpha^{(kp+k')-(jp+j')}(M_{n-2}(\alpha)+\id_{n-2}).
+\end{aligned}
+\]
+This agrees with (4). If $k=j$, then $M_{n-1}^{(j,k)}(\alpha)=M_{n-1}(\alpha)$. Decompose this block into $m_{n-2}^{(j',k')}$ as above. When $k'=j'$, the induction hypothesis gives $m_{n-2}^{(j',k')}=M_{n-2}$. When $k'\succ j'$, the argument is the same as in the first case. This concludes the verification of (5) against (4).\sqr
+
+From this structure and the rank--nullity theorem, the report concludes that
+\[
+ \operatorname{rank}(M_\alpha)=(p-1)p^{n-1},\qquad\dim(\ker M_\alpha)=p^{n-1}.
+\]
+\pg{18}{Second-derivative spectra}
+\head{4}{The second-derivative spectrum}
+Derivatives can characterise APN functions. Since the APN functions we study are quadratic, we are particularly interested in their second derivatives, which are constant for fixed directions. We define a spectrum of second derivatives and investigate how well it distinguishes classes relative to known equivalence relations, including CCZ-equivalence.
+
+\sub{4.1}{Preliminaries}
+\tagl{Definition 16 (Two-to-one function).}A function $f$ is two-to-one if every element of its image has exactly two preimages in its domain. In other words, for every $b\in\im f$, there are exactly two preimages $a_1,a_2$ such that $f(a_1)=f(a_2)=b$.
+
+By the definition of differential uniformity, a function $F$ is APN if and only if the equation
+\[
+ \Delta_\alpha F(x)=\beta
+\]
+has either zero or two solutions for every nonzero $\alpha$ and every $\beta\in\B$. Thus, for $\alpha\ne0$, the image of $\Delta_\alpha F$ contains exactly half the elements of $\B$. Each element of this image has exactly two preimages in $\B$. Equivalently, $F:\B\to\B$ is APN if and only if all its derivatives in nonzero directions are two-to-one.
+
+\tagl{Theorem 4.}Let $H$ be a hyperplane of $\B$. A function $f:\B\to\B$ is APN if and only if the derivatives $\Delta_\alpha f$ are two-to-one for every nonzero $\alpha\in H$.
+
+\tagl{Proposition 5.}A function $\B\to\B$ is quadratic if and only if its derivatives in all nonzero directions have algebraic degree at most one.
+
+\tagl{Definition 17 (Ortho-derivative) [15].}Let $F:\B\to\B$ be a quadratic function. A function $\pi:\B\to\B$ is an ortho-derivative of $F$ if for all $x,a\in\B$,
+\[
+ \pi(x)\cdot\bigl(F(0)+F(x)+F(a)+F(x+a)\bigr)=0.
+\]
+\tagl{Remark.}Since $F$ is quadratic, the map $x\mapsto F(0)+F(x)+F(a)+F(x+a)$ is linear. Its image is a vector space with a well-defined orthogonal complement.
+
+\sub{4.2}{The spectrum revisited}
+Let $Q:\B\to\B$ be quadratic. Its second derivative is constant as a function of $x$. If $Q$ is also APN, the definition of differential uniformity implies that $\Delta_\alpha Q$ is two-to-one for every nonzero direction $\alpha$.
+\pg{19}{Computing the spectrum}
+For a quadratic APN function $Q$, differentiation in two distinct nonzero directions gives a nonzero constant that depends on the two directions. We study the collection of direction pairs yielding a given value and the cardinality of that collection.
+
+\tagl{Definition 18.}Let $Q:\B\to\B$ be quadratic. For $u\in\B$, define the multiset
+\[
+ X_Q(u)=\{(a,b)\in(\B)^2\mid\Delta_{ab}Q=u\}.
+\]
+We denote its cardinality by $N_Q^u=|X_Q(u)|$.
+
+\tagl{Proposition 6.}For every $(a,b)\in(\B)^2$,
+\begin{enumerate}
+\item $(a,b)\in X_Q(u)\iff(b,a)\in X_Q(u)$.
+\item $(a,b)\in X_Q(u)\iff(a,a+b)\in X_Q(u)$.
+\item $6\mid N_Q^u$.
+\end{enumerate}
+\proofl (1) We have $(a,b)\in X_Q(u)$ if and only if $\Delta_{ab}Q=u$. Since $\Delta_{ab}Q=\Delta_{ba}Q$, this is equivalent to $\Delta_{ba}Q=u$, hence to $(b,a)\in X_Q(u)$.
+
+(2) Suppose $(a,b)\in X_Q(u)$. Then $\Delta_aQ(x)+\Delta_aQ(x+b)=u$. In characteristic two,
+\[
+\begin{aligned}
+ \Delta_aQ(x+b)&=Q(x+a+b)+Q(x+b)\\
+ &=Q(x+a+b)+Q(x+a+b+a)=\Delta_aQ(x+a+b).
+\end{aligned}
+\]
+Thus $\Delta_aQ(x+b)+\Delta_aQ(x)=\Delta_aQ(x+a+b)+\Delta_aQ(x)=u$. Hence $\Delta_{ab}Q=\Delta_{a,a+b}Q$, which gives the equivalence with $(a,a+b)\in X_Q(u)$.
+
+(3) If $(a,b)\in X_Q(u)$, parts (1) and (2) also give
+\[
+ (b,a),\ (a,a+b),\ (b,a+b),\ (a+b,a),\ (a+b,b)\in X_Q(u).
+\]
+The proof concludes that $|X_Q(u)|$ is a multiple of six.\sqr
+
+\sub{4.3}{Implementation and algorithmic improvements}
+We create a SageMath dictionary keyed by second-derivative values $u$. Each entry lists the corresponding pairs $(a,b)$. We then group functions with the same spectrum and count the functions in each class. Appendix A contains both algorithms.
+
+\sub{4.3.1}{The naive algorithm. Exhaustive search}
+For a quadratic APN function $Q$ and all $u\in\B$, we test every pair $(a,b)\in(\B)^2$. If $\Delta_{ab}Q=u$, we append the pair to the dictionary entry for $u$. This method tests all pairs and evaluates the function afresh each time, making it inefficient for a collection of more than 8,000 APN functions over $\F_{2^8}$.
+\pg{20}{Implementation and results}
+\sub{4.3.2}{Improving the algorithm}
+\tagl{Table of function values.}Computing a second derivative directly requires adding four evaluations of $f$. To avoid evaluating $f$ repeatedly, we construct two tables. The first associates each index with its field element in $\B$. The second records the value $f(x)$ for each field element $x$.
+
+To retrieve $f(a)$ and $f(b)$, we look up the indices of $a$ and $b$ in the first table. Similarly, we find the index of $a+b$ in the first table and read $f(a+b)$ from the second table.
+
+We tested both the naive and improved algorithms on a quadratic APN function over $\F_{2^8}$. The table of function values substantially reduced the computation time in this test.
+\slice{14}{.93}
+\capl{Figure 1}{Time taken to compute the spectrum of one APN function over $\F_{2^8}$.}
+
+\tagl{Reducing the set of pairs.}Proposition 6 suggests a second way to reduce the workload. We tried enumerating the pairs $(a,b)$ without their symmetric counterparts $(b,a)$, then using several loops to remove $(a,a+b)$, $(b,a+b)$, $(a+b,a)$ and $(a+b,b)$. Removing these pairs took more time than it saved. This approach therefore failed to reduce the computational cost.
+
+\sub{4.4}{Results}
+Using the improved algorithm, we tested CCZ-inequivalent quadratic APN functions over $\F_{2^6}$ [17], $\F_{2^7}$ and $\F_{2^8}$ [11]. Over $\F_{2^7}$, all the functions tested gave the same sequence.
+\slice{15}{.96}
+\capl{Figure 2}{Spectrum of the quadratic APN functions tested over $\F_{2^7}$.}
+\pg{21}{Results}
+The results over $\F_{2^6}$ and $\F_{2^8}$ show more variation. We tested all 13 CCZ-inequivalent quadratic APN functions in our collection over $\F_{2^6}$ and obtained four distinct classes. For each class size, we counted how many classes had that size.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}rr@{}}
+\toprule
+\textbf{Functions sharing one spectrum}&\textbf{Number of classes}\\\midrule
+1&1\\2&1\\4&1\\6&1\\\bottomrule
+\end{tabular*}
+\end{center}
+\capl{Table 1}{Distribution of CCZ-inequivalent quadratic APN functions by second-derivative spectrum over $\F_{2^6}$.}
+
+We next tested all 8,180 CCZ-inequivalent quadratic APN functions in the collection over $\F_{2^8}$. They formed 6,669 classes. Most of the functions had a spectrum that no other function in the collection shared.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}rr@{}}
+\toprule
+\textbf{Functions sharing one spectrum}&\textbf{Number of classes}\\\midrule
+1&5,706\\2&686\\3&157\\4&58\\5&24\\6&18\\7&7\\8&9\\9&1\\11&2\\19&1\\\bottomrule
+\end{tabular*}
+\end{center}
+\capl{Table 2}{Distribution of CCZ-inequivalent quadratic APN functions by second-derivative spectrum over $\F_{2^8}$.}
+
+We observe that 5,706 CCZ-inequivalent functions have a unique spectrum in this collection.
+
+The largest class is also of interest. It contains 19 functions, including the power functions $x^3$, $x^9$ and $x^{57}$. The other functions in this class are not power functions.
+\pg{22}{Interpreting the results}
+\slice{16}{.95}
+\capl{Figure 3}{The second-derivative spectrum of $x^3$ over $\F_{2^8}$.}
+
+\sub{4.5}{Interpreting the results}
+The first entry of the spectrum is fixed. It counts the pairs $(a,b)$ such that $\Delta_{a,b}Q=0$. These pairs have the form $(a,0)$, $(0,a)$ or $(a,a)$ for $a\in\B$. Thus for every $n$, the first entry is $1+3(2^n-1)$.
+
+All the APN functions tested over $\F_{2^7}$ give the same sequence. We explain this observation using the ortho-derivative [15]. The following theorem summarises the result.
+
+\tagl{Theorem 5.}Let $Q$ be a quadratic APN function over $\B$. For odd $n$, the cardinality $\#\{(a,b)\in\F_2^{2n}\mid\Delta_{a,b}Q=c\}$ is constant for all $c$ and is given by
+\[
+ \frac{2^{2n}-\bigl(3(2^n-1)+1\bigr)}{2^n-1}=2^n-2.
+\]
+\proofl Take $c\in\B$. Since $n$ is odd, $c$ lies in half of the hyperplanes and half of the complements. There is therefore an $a\in\B$ such that $c\in\im(\Delta_aQ)$. In other words, in odd dimension the images of the derivatives of a quadratic APN function give precisely the hyperplanes of $\B$ and their complements.
+
+By definition, $\im(\Delta_\alpha Q)=\{\Delta_\alpha Q(x)\mid x\in\B\}$. The argument infers from $c\in\im(\Delta_aQ)$ that the map $D_aQ(x)=Q(x)+Q(x+a)+Q(0)+Q(a)$ is bijective. Thus, for each nonzero $a\in\B$, there is a unique $b\in\B$ such that
+\[
+ c=Q(b)+Q(b+a)+Q(0)+Q(a)=D_aQ(b)=D_{ab}Q.
+\]
+We recover $c=\Delta_{ab}Q$. By the preceding proposition,
+\[
+ \Delta_{ab}Q=\Delta_{ba}Q=\Delta_{a,a+b}Q=\Delta_{b,a+b}Q
+ =\Delta_{a+b,a}Q=\Delta_{a+b,b}Q.
+\]
+There are $2^{n-1}-1$ possible values of $a$. By symmetry, there are $2(2^{n-1}-1)$ pairs $(a,b)$ for each $c$, giving the stated count of $2^n-2$.\sqr
+
+\tagl{Corollary.}When $n$ is even, the entries of the spectrum can take different values.
+
+\proofl For even $n$, the map $D_aQ(x)=Q(x)+Q(x+a)+Q(0)+Q(a)$ is no longer bijective [15]. There are distinct $\alpha_0,\beta_0\in\B$ such that $\im(\Delta_{\alpha_0}Q)=\im(\Delta_{\beta_0}Q)$. By definition there are then distinct $\alpha_1,\beta_1$, both different from $\alpha_0,\beta_0$, such that $\Delta_{\alpha_0,\alpha_1}Q=\Delta_{\beta_0,\beta_1}Q$. The entries of the spectrum can therefore differ.\sqr
+\pg{23}{Conclusion}
+\head{5}{Conclusion}
+In Chapter 3, we examined properties of APN functions and sought to extend them to odd characteristic. In the original paper, once the structure of the matrix $M(\alpha)$ representing the derivative of a function $f$ is known, its kernel $\ker M(\alpha)$ can also be described recursively.
+
+The structure of the matrix and its kernel gives an algorithm for constructing antiderivatives over $\B$. This makes it possible to find new classes of APN functions. In our work, we determined the rank of $M(\alpha)$ in odd characteristic. We would next like to develop an algorithm for constructing antiderivatives of functions defined over $\K$.
+
+In Chapter 4, we computed the second derivatives of the known quadratic APN functions in our collections over $\B$ for $n=6,7,8$. We found that when $n$ is odd, some CCZ-inequivalent APN functions share the same spectrum. For example, when $n=8$, there are 19 functions with the same spectrum.
+
+One direction for further work is to investigate the relationships among these 19 functions. Another is to extend this property to odd characteristic and determine whether the same method gives a new classification of PN functions.
+\pg{24}{References}
+\head{}{References}
+\bibline{1}{G. Mullen and D. Panario. \emph{Handbook of Finite Fields}.}
+\bibline{2}{K. Nyberg. Differentially uniform mappings for cryptography. In T. Helleseth (ed.), \emph{EUROCRYPT 1993}, LNCS 765, pp. 55--64. Springer, Heidelberg, 1994.}
+\bibline{3}{A. Canteaut. \emph{Lecture Notes on Cryptographic Boolean Functions}. 2016.}
+\bibline{4}{V. Suder. \emph{Propri\'et\'es diff\'erentielles des permutations et application en cryptographie sym\'etrique}. 2014. \url{https://theses.hal.science/tel-01093026}}
+\bibline{5}{C. Carlet, P. Charpin and V. Zinoviev. Codes, bent functions and permutations suitable for DES-like cryptosystems. \emph{Designs, Codes and Cryptography} 15(2), 125--156, 1998.}
+\bibline{6}{L. Budaghyan, C. Carlet and A. Pott. New classes of almost bent and almost perfect nonlinear polynomials. \emph{IEEE Transactions on Information Theory} 52(3), 1141--1152, 2006.}
+\bibline{7}{S. Yoshiara. Equivalences of quadratic APN functions. \emph{Journal of Algebraic Combinatorics} 35(3), 461--475, 2012.}
+\bibline{8}{X. Lai. Higher order derivatives and differential cryptanalysis. \emph{Symposium on Communication, Coding and Cryptography}, in honor of James L. Massey on the occasion of his 60th birthday, Monte Verit\`a, Ascona, 10--13 February 1994.}
+\bibline{9}{A. Salagan. Higher order differentiation over finite fields with applications to generalising the cube attack. \emph{Designs, Codes and Cryptography} 84, 425--449, 2017.}
+\bibline{10}{V. Suder. Antiderivative functions over $\B$. \emph{Designs, Codes and Cryptography} 82(1), 435--447, 2017.}
+\bibline{11}{A. Salagan. Discrete antiderivatives for functions over $\K$. \emph{Designs, Codes and Cryptography} 88, 471--486, 2020.}
+\bibline{12}{Y. Yu, M. Wang and Y. Li. A matrix approach for constructing quadratic APN functions. \emph{Designs, Codes and Cryptography} 73, 587--600, 2014.}
+\bibline{13}{C. Boura, A. Canteaut, J. Jean and V. Suder. Two notions of differential equivalence on Sboxes. \emph{Designs, Codes and Cryptography} 87(2--3), 185--202.}
+\bibline{14}{C. Carlet, P. Charpin and V. Zinoviev. Codes, bent functions and permutations suitable for DES-like cryptosystems. \emph{Designs, Codes and Cryptography} 15(2), 125--156, 1998.}
+\pg{25}{References and translation notes}
+\bibline{15}{A. Canteaut, A. Couvreur and L. P\'errin. Recovering or testing extended-affine equivalence. \linebreak arXiv:2103.00078.}
+\bibline{16}{G. M. M. Kyureghyan. Crooked maps in $\B$. \emph{Finite Fields and Their Applications} 13(3), 713--726, 2007.}
+\bibline{17}{A. Pott. Almost perfect and planar functions. \emph{Designs, Codes and Cryptography} 78, 141--195, 2016.}
+\vspace{21pt}{\color{linecol}\hrule}
+\head{}{Notes on the English translation}
+{\itshape These editorial notes are separate from the 2023 manuscript. They record points where readers may wish to compare the French text. The translation preserves the structure and reported findings of the original.}
+
+\tagl{References, pp. 4 and 24.}The manuscript cites [3] for the 2009 example attributed to Dillon et al., while item [3] lists Canteaut's lecture notes. Entries [5] and [14] refer to the same paper. The original numbering has been retained.
+
+\tagl{Definitions and notation, pp. 5--7.}The wording of Definition 6 is ordered differently from its displayed inclusions. The translation follows the inclusions. Definition 8 alternates between $a$ and $\alpha$. The order of subtraction differs between Definition 8 and the subsequent proof. Definition 11 uses both $\K$ and $\B$.
+
+\tagl{Derivations, pp. 9--17.}The index substitution on page 9 and the accompanying endpoint do not agree. The argument on page 10 leaves the boundary terms implicit. The digit range printed on page 12 excludes zero. The derivative matrices, index conventions and statements in this section are reproduced as given in the manuscript.
+
+\tagl{Exceptional values, pp. 19 and 22.}The six pairs in the proof of Proposition 6 need not be distinct for the zero value. Section 4.5 counts that value separately, although Theorem 5 is worded as applying to every $c$. The two-to-one and bijectivity statements in the discussion of derivatives should also be read with care.
+
+\tagl{Parity, p. 23.}The conclusion refers to odd $n$ immediately before citing $n=8$. Table 2 places the 19-function class in dimension eight. The translation retains the wording of the conclusion so the discrepancy remains visible.
+\pg{26}{Appendix A}
+\head{A}{Computing the spectrum}
+\lstset{language=Python,basicstyle=\ttfamily\fontsize{9.1}{11.7}\selectfont,
+keywordstyle=\color{ink}\bfseries,commentstyle=\color{sea},showstringspaces=false,
+columns=fullflexible,keepspaces=true,upquote=true,frame=lines,rulecolor=\color{linecol},framesep=6pt,aboveskip=11pt,belowskip=9pt}
+\sub{A.1}{Naive algorithm}
+\begin{lstlisting}
+def cardinal_naif(f,F):
+    # f is the quadratic APN function.
+    # F is the field.
+    couples = []  # List all pairs to test in F.
+    for i in F:
+        for j in F:
+            couples.append((i,j))
+    dic = dict()
+    for i in F:
+        dic[i] = []
+    for item in couples:
+        dic[f(0)+f(item[0])+f(item[1])+f(item[0]+item[1])].append(item)
+    cardinal = []
+    for i in dic:
+        cardinal.append(len(dic[i]))
+    return cardinal
+\end{lstlisting}
+\sub{A.2}{Improved algorithm}
+\begin{lstlisting}
+F.<g> = GF(2**7)
+PF = PolynomialRing(F,'x')
+x = PF.gen()
+F._cache.repr = 0
+def cardinal_spectre(f,F):
+    # f is the quadratic APN function.
+    # F is the field.
+    couples = []  # List all pairs to test in F.
+    for i in F:
+        for j in F:
+            couples.append((i,j))
+    table = [i for i in F]  # Elements of F
+    table_image = []         # Table of function values
+    for i in range(len(table)):
+        table_image.append(f(table[i]))
+\end{lstlisting}
+\pg{27}{Appendix A}
+\sub{A.2}{Improved algorithm (continued)}
+\begin{lstlisting}
+    # Create a dictionary with the elements of F as keys.
+    dic = dict()
+    for i in F:
+        dic[i] = []
+    # For each pair, look up the key corresponding to
+    # the value of the second derivative.
+    for item in couples:
+        a = table.index(item[0])
+        b = table.index(item[1])
+        ab = table.index(item[0]+item[1])
+        deriv_2 = table_image[0]+table_image[a]+table_image[b]+table_image[ab]
+        dic[deriv_2].append(item)
+    cardinal = []
+    for i in dic:
+        cardinal.append(len(dic[i]))
+    return cardinal
+\end{lstlisting}
+\end{document}
