@@ -4,12 +4,12 @@
 
 **Internship supervisor** · Valentin Suder, Université de Rouen Normandie
 
-[English report](reports/Report-EN.pdf) · [French original](reports/Report-FR.pdf) · [Combined report](reports/Report.pdf) · [Defence slides](Defense-FR.pdf) · [Python classifier](code/)
+[English report](reports/Report-EN.pdf) · [French original](reports/Report-FR.pdf) · [Combined report](reports/Report.pdf) · [Defence slides](Defense-FR.pdf) · [SageMath classifier](code/)
 
 ## Research contributions
 
 1. **Discrete derivatives of perfect nonlinear (PN) functions in odd characteristic.** To study PN functions over $\mathbb{F}_{p^n}$ for odd primes $p$, I derived a matrix representation of the discrete derivative. I described its recursive block structure and determined its rank and kernel dimension. [Section 3.2 of the report](reports/Report-EN.pdf#page=11) gives the derivation on pages 11–17.
-2. **Classification of quadratic APN functions by second-derivative spectra.** I implemented a SageMath method that grouped 8,180 pairwise CCZ-inequivalent quadratic almost perfect nonlinear (APN) functions over $\mathbb{F}_{2^8}$ into **6,669 distinct spectrum classes**. The [Python classifier](code/classify.py) reproduces the SageMath results from the [input polynomials](code/liste_fonctions.txt).
+2. **Classification of quadratic APN functions by second-derivative spectra.** I implemented a SageMath method that grouped 8,180 pairwise CCZ-inequivalent quadratic almost perfect nonlinear (APN) functions over $\mathbb{F}_{2^8}$ into **6,669 distinct spectrum classes**. The [SageMath classifier](code/) computes the spectra from the [input polynomials](code/liste_fonctions.txt).
 
 ## 1. Deriving the discrete derivative matrix for PN functions in odd characteristic
 
@@ -50,14 +50,13 @@ The counts above match the original SageMath outputs and Tables 1 and 2 on page 
 
 ## Reproduce the classification
 
-The original experiments used SageMath 9.4. The Python version uses NumPy and reads both collections from [liste_fonctions.txt](code/liste_fonctions.txt), with one polynomial per line under `[6]` or `[8]`. Run these commands from the repository root.
+All computations were performed in **SageMath 9.4**. The classifier reads both collections from [liste_fonctions.txt](code/liste_fonctions.txt), with one polynomial per line under `[6]` or `[8]`. Run these commands from the repository root.
 
 ```sh
-python -m pip install numpy
-python code/classify.py
+sage code/classify.py
 ```
 
-Use `python code/classify.py --n 8 -o classes.json` to save the eight-dimensional spectra and the input line numbers of their members. The [code guide](code/README.md) explains how to classify a new list and run the tests.
+Use `sage code/classify.py --n 8 -o classes.json` to save the eight-dimensional spectra and the input line numbers of their members. The [code guide](code/README.md) explains how to classify a new list and run the tests.
 
 The [six-dimensional notebook](code/spectrum-n6.ipynb) and [eight-dimensional notebook](code/spectrum-n8.ipynb) display the group sizes and example polynomials. Both call the same [classification function](code/classify.py).
 
